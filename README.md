@@ -30,7 +30,7 @@ I work on Sundays. GitHub's public calendar says I took 32 of 52 off in 2026. Ni
 
 1. Five promises can be counted from a public GitHub calendar: Sundays off, Saturdays off, weekends off, ship every week, ship every day.
 2. Chance = ((kept + 1) / (chances + 2)) to the power of the chances left in January. The nearest rung on a bookmaker's ladder is the price.
-3. Any other promise has no record, so it gets 4/5. That comes from a [study of 1,066 people](https://doi.org/10.1371/journal.pone.0234097) where 55% said they had kept their resolution after a year.
+3. Any other promise has no record, so it gets 1/8, the price of a stranger. That comes from a [study of New Year's resolutions](https://doi.org/10.1371/journal.pone.0234097), Table 3. On the last day of January it asked 1,062 people; 88.5% answered, and 88.8% of those said they were by and large sticking to it. The slip runs for January, so that is the row I use. In December 68.7% answered and 54.7% of those said so. People marked themselves, and the ones who had given up may simply not have answered, so 1/8 is probably generous.
 
 A language model reads loose wording ("Sundays are for the sofa") and does the heckling. It never sets a price, a date or a result. A heckle with a digit in it is thrown away, so it cannot be mistaken for one.
 

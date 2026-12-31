@@ -24,7 +24,7 @@ test('AC3 daily and weekends', () => {
 test('AC4 unknown has no rule; negations and look-alikes do not match', () => {
   for (const t of ['eat fewer biscuits', '', 'stop taking Sundays off', 'call mum every week', 'call mum every Sunday', 'work every Sunday', "I won't code every day", 'read a book about weekends'])
     assert.equal(readRule(t), null, t);
-  const p = price(null, 5); assert.equal(p.basis, 'study'); assert.equal(p.chance, 0.55);
+  const p = price(null, 5); assert.equal(p.basis, 'study'); assert.equal(p.chance, 0.888); assert.equal(p.odds, '1/8');
 });
 test('AC5 price and ladder', () => {
   const p = price({ kept: 31, chances: 52 }, 5);

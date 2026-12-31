@@ -1,5 +1,7 @@
 // The price comes from counting, never from a model.
-export const STUDY = { chance: 0.55, source: 'https://doi.org/10.1371/journal.pone.0234097' };
+// No record: the slip runs through January, so use the study's January row (Table 3), not its one-year figure.
+// 1,062 people asked on 31 January, 88.5% answered, 88.8% of those said they were by and large sticking to it.
+export const STUDY = { chance: 0.888, source: 'https://doi.org/10.1371/journal.pone.0234097' };
 
 export function price(record, left) {
   if (!record || record.chances === 0) return { chance: STUDY.chance, basis: 'study', odds: toOdds(STUDY.chance) };

@@ -25,8 +25,8 @@ export function makeServer({ dir = process.env.NICK_DATA ?? join(here, '../data'
       if (req.method === 'POST' && path === '/api/bet') {
         const q = await read(req), l = await links();
         const no = Math.max(db.get('till', 0), db.get('owner-bets', []).length) + 1;
+        db.set('till', no); // taken before the wait, so two customers at once never share a number
         const b = await takeBet({ promise: q.promise, stake: q.stake, name: q.name ? String(q.name).trim().replace(/^@/, '') : null, no }, { activityOf: form, heckle: p => mayAsk() ? heckle(l.gemini, p, get) : { sameAs: null, line: null } });
-        db.set('till', Math.max(no, db.get('till', 0)));
         const id = randomUUID(); keep(id, b);
         return send(res, 200, { id, ...b });
       }

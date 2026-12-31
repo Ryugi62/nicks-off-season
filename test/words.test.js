@@ -12,3 +12,4 @@ test('softening always changes a word', () => {
   for (const t of ['take Sundays off', 'take weekends off', "I'll take my Sundays off", 'ship something every week', 'ship something every day', 'eat fewer biscuits', '매일 걷기'])
     assert.notDeepEqual(board(t, soften(t)), ['', ''], t);
 });
+test('every single day softens into English', async () => { const { soften } = await import('../public/words.js'); assert.equal(soften('run every single day'), 'run most days'); assert.equal(soften('keep every single one of them off'), 'keep most of them off'); assert.equal(soften('ship something every week'), 'ship something most weeks'); });

@@ -22,3 +22,9 @@ test('a slip outlives a restart, and a silly stake is refused', async t => {
   const second = await open(); assert.equal((await (await second('/api/check', { id: b.id, text: b.slip })).json()).state, 'clean');
   for (const stake of [0, 41, 1.5, '5']) assert.equal((await second('/api/bet', { promise: 'x', stake })).status, 400);
 });
+test('three at once get three slip numbers', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'nick-')); const slow = async u => { await new Promise(r => setTimeout(r, 80)); return fake(u); }; const s = makeServer({ dir, get: slow }); await new Promise(r => s.listen(0, '127.0.0.1', r)); t.after(() => { s.close(); s.closeAllConnections(); rmSync(dir, { recursive: true }); });
+  const bet = () => fetch(`http://127.0.0.1:${s.address().port}/api/bet`, { method: 'POST', body: JSON.stringify({ promise: 'take Sundays off', name: 'someone' }) }).then(r => r.json());
+  const all = await Promise.all([bet(), bet(), bet()]);
+  assert.deepEqual(all.map(b => b.no).sort(), [1, 2, 3]); for (const b of all) assert.match(b.slip, new RegExp(`SLIP +${b.no}\n`));
+});

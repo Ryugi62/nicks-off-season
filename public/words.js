@@ -16,5 +16,6 @@ export function compare(was, now) {
 /** The word to put in lights: the first changed one, or nothing. */
 export const lit = side => { const w = side.find(x => x[1]); return w ? key(w[0]) : ''; };
 /** A tempting way to soften a promise. */
-export const soften = t => /\bevery\b/i.test(t) ? t.replace(/\bevery (\w+)\b/i, (_, w) => `most ${w}s`)
+export const soften = t => /\bevery (?:single )?one of\b/i.test(t) ? t.replace(/\bevery (?:single )?one of\b/i, 'most of')
+  : /\bevery\b/i.test(t) ? t.replace(/\bevery (?:single )?(\w+)\b/i, (_, w) => `most ${w}s`)
   : /\btake (?=(?:my |the )?\w+ off)/i.test(t) ? t.replace(/\btake (?:my |the )?/i, 'take most ') : `mostly ${t}`;

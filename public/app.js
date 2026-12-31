@@ -9,6 +9,8 @@ const COUNTED = {
   'rest-sunday': ['Sundays off', 'Sundays off'], 'rest-saturday': ['Saturdays off', 'Saturdays off'], 'rest-weekend': ['weekend days off', 'weekend days off'],
   'ship-weekly': ['weeks with something shipped', 'full weeks'], 'ship-daily': ['days with something shipped', 'days'],
 };
+// Oscarsson et al. 2020, Table 3. Both figures are shares of the people who answered, not of everyone who started.
+const STRANGERS = "Of the strangers who answered a study at the end of January, 89% said they were mostly sticking to theirs. By December it was 55%.";
 const form = b => `${b.record.kept} of ${b.record.chances} ${COUNTED[b.rule]?.[0] ?? 'kept'}`;
 const month = m => new Date(`${m}-15T00:00Z`).toLocaleString('en', { month: 'long', timeZone: 'UTC' });
 const day = d => new Date(`${d}T00:00Z`).toLocaleString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -33,7 +35,7 @@ const S = {
   slip: () => { const b = D.bet, all = COUNTED[b.rule]?.[1], study = b.price.basis === 'study';
     return [`Slip ${b.no}`,
       `<div class="main"><div><p class="race">${esc(b.promise)}</p>${bulb(b.price.odds, { min: 25, label: b.price.odds.replace('/', ' to ') })}
-       <p class="why">${study ? `<b>${b.price.odds}, house price.</b> No record, so you get what strangers get: 55% of 1,066 people said they kept theirs.`
+       <p class="why">${study ? `<b>${b.price.odds}, house price.</b> No record, so you get what strangers get: 89% of those who answered a study said theirs was mostly holding on 31\u00a0January.`
         : `<b>${b.price.odds} ${b.price.chance < .5 ? 'against you' : 'and I think you will'}.</b> @${esc(b.name)} managed ${form(b)} in 2026. ${b.left === 1 ? 'It only takes one' : `Keep all ${b.left} ${all} this January`} or I win.`}</p>
        ${b.readAs ? `<p class="say">I read that as “${esc(b.readAs)}”.</p>` : ''}<p class="say">“${esc(b.line)}”</p></div>
        <div class="ticket"><div class="n">${`<span>${String(b.no).slice(-3)}</span>`.repeat(3)}</div><div><h3>Off-Season Nick</h3><p class="q">${esc(b.promise)}</p><div class="o">${b.price.odds}</div><p><b>${strands(b.stake)} of tinsel on</b><br>Keep it all January: ${strands(b.wins)} more</p></div><div class="n">${`<span>${String(b.no).slice(-3)}</span>`.repeat(3)}</div></div></div>`,
@@ -68,8 +70,8 @@ const FAULTS = {
   'no-user': () => ({ h: 'Never heard of them', w: 'WHO?', b: `GitHub has nobody called “${esc(D.name)}”.`, p: 'Check the spelling, or take the price I give strangers.', a: [btn('write', 'FIX THE NAME', 'go'), btn('slip', 'Take the house price')] }),
   'bad-name': () => FAULTS['no-user'](),
   down: () => ({ h: 'No word from the records', w: 'NO LINE', dead: 4, b: "GitHub isn't answering, so I can't count your year.", p: 'Your words are safe. Try again in a minute, or take the price I give strangers.', a: [btn('again', 'TRY THE RECORDS AGAIN', 'go'), btn('slip', 'Take the house price')] }),
-  uncounted: () => ({ h: "Can't count that one", w: '4/5', c: '#ffb21a', b: 'House price.', p: "I can count Sundays, Saturdays or weekends off, and shipping every week or every day. For anything else I'd have to believe you. In a study of 1,066 people, 55% said they'd kept theirs a year on.", a: [btn('slip', house, 'go'), btn('write', 'Swear something else')] }),
-  nameless: () => ({ h: 'Never seen you before', w: '4/5', c: '#ffb21a', b: 'House price.', p: "In a study of 1,066 people, 55% said they'd kept theirs a year on. Give me a GitHub name and I'll price you on your own year.", a: [btn('slip', house, 'go'), btn('write', 'Add a GitHub name')] }),
+  uncounted: () => ({ h: "Can't count that one", w: D.bet.price.odds, c: '#ffb21a', b: 'House price.', p: "I can count Sundays, Saturdays or weekends off, and shipping every week or every day. For anything else I'd have to believe you. " + STRANGERS, a: [btn('slip', house, 'go'), btn('write', 'Swear something else')] }),
+  nameless: () => ({ h: 'Never seen you before', w: D.bet.price.odds, c: '#ffb21a', b: 'House price.', p: STRANGERS + " Give me a GitHub name and I'll price you on your own year.", a: [btn('slip', house, 'go'), btn('write', 'Add a GitHub name')] }),
   shut: () => ({ h: 'Shutter down', w: 'NO LINE', dead: 4, b: "I didn't get that.", p: 'Your words are safe and no tinsel was taken.', a: [btn('again', 'TRY AGAIN', 'go'), btn('write', 'Back to the counter')] }),
   gone: () => ({ h: 'Slip not found', w: 'GONE', b: "I can't find that slip.", p: 'I only keep the last 300. Write it again and it costs you nothing.', a: [btn('write', 'WRITE IT AGAIN', 'go')] }),
   torn: () => ({ h: `Slip ${D.bet.no}: torn up`, w: 'GONE', c: '#ff4a3a', b: 'Tearing it up is still editing.', p: `I kept the carbon. It says “${esc(D.bet.promise)}”, at ${D.bet.price.odds}, and it stands.`, a: [btn('book', "SEE THIS MORNING'S BOOK", 'go'), btn('slip', 'Put it back')] }),
