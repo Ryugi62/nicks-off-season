@@ -19,3 +19,6 @@ export function toOdds(chance) {
   if (!(fair > 0)) return LADDER[0].s;
   return LADDER.reduce((best, x) => Math.abs(Math.log(x.v / fair)) < Math.abs(Math.log(best.v / fair)) ? x : best).s;
 }
+
+/** What a kept promise pays on top of the stake, whole strands only. */
+export function winnings(stake, odds) { const [a, b] = odds.split('/').map(Number); return Math.floor(stake * a / b); }

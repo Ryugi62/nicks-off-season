@@ -64,3 +64,6 @@ test('AC8 backtest never looks ahead', () => {
   assert.deepEqual(a.months.slice(0, 7).map(x => x.chance), b.months.slice(0, 7).map(x => x.chance));
   assert.equal(a.months.length, 11); assert.ok(a.brier >= 0 && a.brier <= 1);
 });
+
+import { winnings } from '../src/domain/odds.js';
+test('winnings are whole strands on top of the stake', () => { assert.equal(winnings(10, '11/1'), 110); assert.equal(winnings(10, '2/5'), 4); assert.equal(winnings(1, '4/5'), 0); });

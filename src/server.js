@@ -4,8 +4,11 @@ import { store, allowance } from './adapters/store.js'; import { connectors } fr
 import { activityOf } from './adapters/github.js'; import { heckle, stock } from './adapters/patter.js'; import { takeBet } from './shop.js'; import { checkSlip } from './domain/slip.js';
 const here = dirname(fileURLToPath(import.meta.url));
 export function makeServer({ dir = process.env.NICK_DATA ?? join(here, '../data'), get = fetch } = {}) {
-  const db = store(dir), slips = new Map(), forms = new Map();
+  const db = store(dir), forms = new Map();
   const mayAsk = allowance(db, 'model', 400), maySpeak = allowance(db, 'voice', 250);
+  // Kept on disk: the Sprite naps after two quiet minutes and the slip must still be there when it wakes.
+  const keep = (id, b) => { const all = db.get('slips', []); all.push([id, b]); db.set('slips', all.slice(-300)); };
+  const find = id => db.get('slips', []).find(x => x[0] === id)?.[1];
   let has = {}, looked = 0;
   const links = async () => { if (Date.now() - looked > 60000) { has = await connectors(get); looked = Date.now(); } return has; };
   // One look at GitHub per name per ten minutes.
@@ -17,23 +20,23 @@ export function makeServer({ dir = process.env.NICK_DATA ?? join(here, '../data'
     const path = new URL(req.url, 'http://x').pathname;
     try {
       if (req.method === 'GET' && files[path]) return send(res, 200, readFileSync(join(here, '../public', files[path][0])), files[path][1]);
-      if (req.method === 'GET' && path === '/api/state') { const l = await links(); return send(res, 200, { connected: { box: !!l.box, deepgram: !!l.deepgram, gemini: !!l.gemini }, morning: db.get('morning', null) }); }
+      if (req.method === 'GET' && path === '/api/state') { const l = await links(); return send(res, 200, { connected: { box: !!l.box, deepgram: !!l.deepgram, gemini: !!l.gemini }, morning: db.get('morning', null), book: db.get('owner-bets', []).map(b => ({ no: b.no, promise: b.promise, odds: b.price.odds, stake: b.stake, wins: b.wins, record: b.record, house: b.house, filed: !!b.fileId })) }); }
       if (req.method === 'POST' && path === '/api/bet') {
         const q = await read(req), l = await links();
         const no = db.get('till', 0) + 1; 
-        const b = await takeBet({ promise: q.promise, name: q.name ? String(q.name).trim().replace(/^@/, '') : null, no }, { activityOf: form, heckle: p => mayAsk() ? heckle(l.gemini, p, get) : { sameAs: null, line: null } });
+        const b = await takeBet({ promise: q.promise, stake: q.stake, name: q.name ? String(q.name).trim().replace(/^@/, '') : null, no }, { activityOf: form, heckle: p => mayAsk() ? heckle(l.gemini, p, get) : { sameAs: null, line: null } });
         db.set('till', Math.max(no, db.get('till', 0)));
-        const id = randomUUID(); if (slips.size > 2000) slips.delete(slips.keys().next().value); slips.set(id, b);
+        const id = randomUUID(); keep(id, b);
         return send(res, 200, { id, ...b });
       }
       if (req.method === 'POST' && path === '/api/check') {
-        const q = await read(req), b = slips.get(q.id); if (!b) return send(res, 404, { error: 'That slip has gone. Place it again.' });
+        const q = await read(req), b = find(q.id); if (!b) return send(res, 404, { error: 'That slip has gone. Place it again.' });
         const c = checkSlip(b.slip, b.seal, typeof q.text === 'string' ? q.text : null);
         return send(res, 200, { ...c, line: c.state === 'pencilled' ? stock('pencil', b.no) : null });
       }
       const v = path.match(/^\/api\/voice\/([\w-]{36})\/(slip|pencil)$/);
       if (req.method === 'GET' && v) {
-        const b = slips.get(v[1]); if (!b) return send(res, 404, { error: 'That slip has gone.' });
+        const b = find(v[1]); if (!b) return send(res, 404, { error: 'That slip has gone.' });
         const [x, y] = b.price.odds.split('/');
         const text = v[2] === 'pencil' ? stock('pencil', b.no) : `${b.line} ${y === '1' ? `${x} to one.` : `${x} to ${y}.`}`;
         const a = await voice({ base: (await links()).deepgram, dir: join(dir, 'voice'), allowed: maySpeak, get })(text);

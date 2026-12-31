@@ -14,3 +14,11 @@ test('counter: bet, pencil, voice, refusals', async t => {
 });
 test('allowance survives a nap and resets next day', t => { const dir = mkdtempSync(join(tmpdir(), 'nick-')); t.after(() => rmSync(dir, { recursive: true })); let d = 'a'; const mk = () => allowance(store(dir), 'v', 2, () => d); assert.ok(mk()()); assert.ok(mk()()); assert.ok(!mk()()); d = 'b'; assert.ok(mk()()); });
 test('Box: 404 is a missing slip, 503 is not', async () => { const s = c => boxShelf('http://b', async () => new Response('', { status: c })); assert.equal(await s(404).read('1'), null); await assert.rejects(s(503).read('1'), /Box 503/); });
+test('a slip outlives a restart, and a silly stake is refused', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'nick-')); t.after(() => rmSync(dir, { recursive: true }));
+  const open = async () => { const s = makeServer({ dir, get: fake }); await new Promise(r => s.listen(0, '127.0.0.1', r)); t.after(() => { s.close(); s.closeAllConnections(); }); return (p, b) => fetch(`http://127.0.0.1:${s.address().port}${p}`, { method: 'POST', body: JSON.stringify(b) }); };
+  const first = await open(); const b = await (await first('/api/bet', { promise: 'take Sundays off', name: 'someone', stake: 12 })).json();
+  assert.match(b.slip, /STAKE +12 strands/); assert.equal(b.stake, 12);
+  const second = await open(); assert.equal((await (await second('/api/check', { id: b.id, text: b.slip })).json()).state, 'clean');
+  for (const stake of [0, 41, 1.5, '5']) assert.equal((await second('/api/bet', { promise: 'x', stake })).status, 400);
+});
