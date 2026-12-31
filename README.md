@@ -2,13 +2,13 @@
 
 Santa already keeps a list of who was good. Christmas is over, so he has opened a betting shop with it.
 
-You write a New Year's resolution on a slip. Nick counts how often you kept that same promise last year and gives you a price. Then he keeps the carbon copy, because around the third week of January people quietly edit "every week" into "most weeks".
+You write a New Year's resolution on a slip. Nick counts how often you kept that same promise last year and gives you a price. Then he keeps the carbon copy, because it is very easy to edit "every week" into "most weeks" once January gets going.
 
 You stake tinsel. It is not money and it never will be.
 
 ## Why I made it
 
-I promise myself Sundays off every January. GitHub's public calendar says I managed 32 of 52 in 2026. Nick offers 11/1 on me keeping all five Sundays this January, which is rude and correct.
+I work on Sundays. GitHub's public calendar says I took 32 of 52 off in 2026. Nick offers 11/1 on me keeping all five Sundays this January, which is rude and correct.
 
 | My promise | Last year | Price for January |
 |---|---|---|
