@@ -2,6 +2,8 @@
 
 **The shop is open: https://rsn-cavhj.sprites.app** (it may need a second to wake up)
 
+[Watch the short demo](docs/demo.mp4), with Nick's voice.
+
 ![The board: 11/1 against taking Sundays off](docs/slip.png)
 
 Santa already keeps a list of who was good. Christmas is over, so he has opened a betting shop with it.
