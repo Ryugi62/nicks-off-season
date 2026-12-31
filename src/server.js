@@ -13,17 +13,18 @@ export function makeServer({ dir = process.env.NICK_DATA ?? join(here, '../data'
   const links = async () => { if (Date.now() - looked > 60000) { has = await connectors(get); looked = Date.now(); } return has; };
   // One look at GitHub per name per ten minutes.
   const form = async (n, a, b) => { const k = n.toLowerCase(), f = forms.get(k); if (f && Date.now() - f.t < 6e5) return f.v; const v = await activityOf(n, a, b, get); if (forms.size > 300) forms.clear(); forms.set(k, { t: Date.now(), v }); return v; };
-  const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'" }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
+  const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': type.startsWith('font/') ? 'public, max-age=604800' : 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'" }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
   const read = req => new Promise((ok, no) => { let s = ''; req.setEncoding('utf8'); req.on('data', c => { s += c; if (s.length > 4000) { no(Object.assign(new Error('Too long.'), { code: 'too-long' })); req.pause(); } }); req.on('end', () => { try { const j = JSON.parse(s); if (!j || typeof j !== 'object') throw 0; ok(j); } catch { no(Object.assign(new Error('That did not arrive as JSON.'), { code: 'bad-json' })); } }); req.on('error', no); });
-  const files = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
+  const files = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript'], '/favicon.svg': ['favicon.svg', 'image/svg+xml'], '/words.js': ['words.js', 'text/javascript'], '/draw.js': ['draw.js', 'text/javascript'], '/style.css': ['style.css', 'text/css'] };
+  for (const f of ['Chango-400', 'BarlowCondensed-600', 'BarlowCondensed-800', 'AbrilFatface-400']) files[`/fonts/${f}.woff2`] = [`fonts/${f}.woff2`, 'font/woff2'];
   return http.createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
     try {
       if (req.method === 'GET' && files[path]) return send(res, 200, readFileSync(join(here, '../public', files[path][0])), files[path][1]);
-      if (req.method === 'GET' && path === '/api/state') { const l = await links(); return send(res, 200, { connected: { box: !!l.box, deepgram: !!l.deepgram, gemini: !!l.gemini }, morning: db.get('morning', null), book: db.get('owner-bets', []).map(b => ({ no: b.no, promise: b.promise, odds: b.price.odds, stake: b.stake, wins: b.wins, record: b.record, house: b.house, filed: !!b.fileId })) }); }
+      if (req.method === 'GET' && path === '/api/state') { const l = await links(); return send(res, 200, { connected: { box: !!l.box, deepgram: !!l.deepgram, gemini: !!l.gemini }, morning: db.get('morning', null), book: db.get('owner-bets', []).map(b => ({ no: b.no, promise: b.promise, odds: b.price.odds, stake: b.stake, wins: b.wins, record: b.record, name: b.name, rule: b.rule, house: b.house, copyIn: b.filed?.in ?? null })) }); }
       if (req.method === 'POST' && path === '/api/bet') {
         const q = await read(req), l = await links();
-        const no = db.get('till', 0) + 1; 
+        const no = Math.max(db.get('till', 0), db.get('owner-bets', []).length) + 1;
         const b = await takeBet({ promise: q.promise, stake: q.stake, name: q.name ? String(q.name).trim().replace(/^@/, '') : null, no }, { activityOf: form, heckle: p => mayAsk() ? heckle(l.gemini, p, get) : { sameAs: null, line: null } });
         db.set('till', Math.max(no, db.get('till', 0)));
         const id = randomUUID(); keep(id, b);

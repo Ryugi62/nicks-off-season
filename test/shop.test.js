@@ -18,3 +18,13 @@ test('morning: pencil caught, broken Sunday lost, unread is not clean', async ()
   const u = await morningRound({ bets: [b], today: '2027-01-01' }, { readCopy: async () => { throw new Error('Box 503'); }, activityOf: act });
   assert.equal(u.rows[0].copy, 'unread'); assert.equal(u.rows[0].result.state, 'running');
 });
+
+import { counterShelf } from '../src/adapters/counter.js'; import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+test('without Box the reachable copy sits on the counter: edited is pencil, gone is missing', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'nick-')); t.after(() => rmSync(dir, { recursive: true })); const shelf = counterShelf(dir);
+  const b = await takeBet({ promise: 'take Sundays off', name: 'x', no: 1 }, quiet); const id = await shelf.file('slip-001.txt', b.slip);
+  const look = async () => (await morningRound({ bets: [b], today: '2027-01-01' }, { readCopy: () => shelf.read(id), activityOf: async () => year(() => 0) })).rows[0].copy;
+  assert.equal(await look(), 'clean');
+  writeFileSync(join(dir, id), b.slip.replace('take', 'mostly take')); assert.equal(await look(), 'pencilled');
+  rmSync(join(dir, id)); assert.equal(await look(), 'missing');
+});

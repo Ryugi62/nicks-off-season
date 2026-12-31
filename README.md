@@ -1,8 +1,16 @@
 # Nick's Off-Season
 
+**The shop is open: https://rsn-cavhj.sprites.app** (it may need a second to wake up)
+
+![The board: 11/1 against taking Sundays off](docs/slip.png)
+
 Santa already keeps a list of who was good. Christmas is over, so he has opened a betting shop with it.
 
 You write a New Year's resolution on a slip. Nick counts how often you kept that same promise last year and gives you a price. Then he keeps the carbon copy, because it is very easy to edit "every week" into "most weeks" once January gets going.
+
+Try it: press the big button, then soften the slip and hand it back. He puts the word you changed in lights.
+
+![Caught: the word most, in lights](docs/caught.png)
 
 You stake tinsel. It is not money and it never will be.
 
@@ -41,7 +49,7 @@ So on Sundays he is barely better than a coin toss. In March he had me at 12/1 a
 One Fly.io Sprite, asleep most of the time.
 
 - A visitor wakes it. Two quiet minutes and it sleeps again. Slips are on disk, so they are still there afterwards.
-- A Sprites automation wakes it every morning at 06:05 UTC. It compares each of my slips with its sealed copy, settles what can be settled, and goes back to sleep.
+- A Sprites automation wakes it every morning at 06:05 UTC. It compares each of my slips, a text file I can open and edit, with its sealed copy, settles what can be settled, and goes back to sleep.
 - Connectors: Deepgram for Nick's voice, Gemini (as a custom API) for reading and heckling. The keys stay in the Sprites gateway. There are none in this repo or in the Sprite.
 
 The seal is a SHA-256 of the slip, kept on the Sprite and not next to the slip.
@@ -64,6 +72,8 @@ Away from a Sprite there are no connectors, so Nick uses stock lines and has no 
 - It counts days as GitHub's public calendar shows them. My logged-in view puts some contributions a day earlier or later.
 - It treats each Sunday as independent of the last one. People aren't like that.
 - A quiet calendar means nothing was pushed. You may have been working on paper.
+- Only my three slips are settled each morning. A visitor's slip is priced and checked for pencil, not followed through January.
+- `src/adapters/box.js` can keep the editable copies in a Box folder. It has only been tested against a fake; this Sprite has no Box connector.
 - The shop keeps the last 300 slips, including the public GitHub name typed on them.
 
-Written with Claude. MIT licence.
+Written with Claude. MIT licence. The fonts in `public/fonts` (Chango, Barlow Condensed, Abril Fatface) are from Google Fonts under the SIL Open Font License.

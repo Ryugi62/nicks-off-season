@@ -18,6 +18,7 @@ export function boxShelf(base, get = fetch) {
   const home = async () => folder ??= (await list('0')).find(x => x.type === 'folder' && x.name === FOLDER)?.id
     ?? (await (await call('/2.0/folders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: FOLDER, parent: { id: '0' } }) })).json()).id;
   return {
+    kind: 'box',
     async file(name, text) {
       const f = new FormData();
       f.set('attributes', JSON.stringify({ name, parent: { id: await home() } }));

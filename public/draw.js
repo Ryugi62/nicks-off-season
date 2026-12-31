@@ -1,0 +1,22 @@
+// Everything on the board is drawn here: bulbs, Nick, tinsel. No images.
+export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const G={0:'3E5149453E',1:'00427F4000',2:'4261514946',3:'2141454B31',4:'1814127F10',5:'2745454539',6:'3C4A494930',7:'0171090503',8:'3649494936',9:'064949291E',A:'7E1111117E',B:'7F49494936',C:'3E41414122',D:'7F4141221C',E:'7F49494941',F:'7F09090901',G:'3E4149497A',H:'7F0808087F',I:'00417F4100',J:'2040413F01',K:'7F08142241',L:'7F40404040',M:'7F020C027F',N:'7F0408107F',O:'3E4141413E',P:'7F09090906',Q:'3E4151215E',R:'7F09192946',S:'4649494931',T:'01017F0101',U:'3F4040403F',V:'1F2040201F',W:'3F4038403F',X:'6314081463',Y:'0708700807',Z:'6151494543','-':'0008080800','/':'2010080402','?':'0201510906','!':'00005F0000','+':'08083E0808',"'":'0005030000',' ':'0000000000'};
+export const known=w=>[...w.toUpperCase()].every(c=>c in G);
+export function bulb(t,{min=0,c='#ffb21a',dead=0,label=t}={}){t=String(t).toUpperCase();const n=Math.max(min,t.length*6+1),off=Math.floor((n-t.length*6+1)/2);let on='',no='';
+  for(let x=0;x<n;x++){const k=x-off,ch=G[t[Math.floor(k/6)]]||G[' '],col=k>=0&&k%6<5?parseInt(ch.substr(k%6*2,2),16):0;for(let y=0;y<9;y++){const lit=y>0&&y<8&&(col>>(y-1)&1)&&!(dead&&(x*7+y*13)%dead===0);const d=`M${x*10+2} ${y*10+5}a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0`;lit?on+=d:no+=d}}
+  return `<svg class="bulb" viewBox="0 0 ${n*10+1} 90" role="img" aria-label="${esc(label)}"><path d="${no}" fill="#23382c"/><path d="${on}" fill="${c}" opacity=".45" stroke="${c}" stroke-width="4"/><path d="${on}" fill="#fff3b8" stroke="${c}" stroke-width="1.6"/></svg>`}
+export function nick(){
+  const shirt='#ff3d9a',spot='#ffd23c',H=`<rect x="58" y="28" width="84" height="34" rx="4" fill="#f4d98b"/><rect x="58" y="46" width="84" height="13" fill="#c9122b"/><rect x="34" y="58" width="132" height="11" rx="5" fill="#e6c56b"/>`;
+  const dots=[[40,214],[64,190],[70,232],[134,234],[146,196],[166,220],[24,238],[100,240],[182,240]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="${spot}"><circle r="4"/><circle cx="6" r="4"/><circle cx="-6" r="4"/><circle cy="6" r="4"/><circle cy="-6" r="4"/><circle r="2.6" fill="#0a7d4f"/></g>`).join('');
+  return `<svg class="nick" viewBox="0 0 200 250" role="img" aria-label="Nick, off duty"><path d="M4 250q2-66 56-80h80q54 14 56 80z" fill="${shirt}"/>${dots}
+  <path d="M46 90q-14 66 14 98 40 34 80 0 28-32 14-98z" fill="#fff"/><path d="M58 150q10 40 42 46 32-6 42-46" fill="none" stroke="#d9dfe6" stroke-width="4"/>
+  <ellipse cx="100" cy="92" rx="46" ry="42" fill="#f3b48d"/><circle cx="66" cy="112" r="10" fill="#ea7e6a"/><circle cx="134" cy="112" r="10" fill="#ea7e6a"/>
+  <path d="M60 128q20-20 40-6 20-14 40 6-8 14-40 4-32 10-40-4z" fill="#fff"/><path d="M86 143q14 10 28 0" fill="none" stroke="#8c2a22" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="112" rx="10" ry="9" fill="#e5705a"/>
+  <path d="M56 84h36v10q-4 16-18 16t-18-16zM108 84h36v10q-4 16-18 16t-18-16z" fill="#111"/><path d="M50 86h100" stroke="#111" stroke-width="5"/><path d="M62 90l10 12M114 90l10 12" stroke="#fff" stroke-width="3" opacity=".6"/>
+  <path d="M46 88q-6-20 6-26l6 22zM154 88q6-20-6-26l-6 22z" fill="#fff"/>${H}
+  <path d="M112 148l34 12" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M112 148l34 12" stroke="#d0142c" stroke-width="7" stroke-dasharray="6 7"/></svg>`;
+}
+export function tinsel(w,cs=['#ff2f92','#ffd60a','#fff6b0'],h=46){const P=cs.map(()=>'');let z=7;const R=()=>(z=(z*16807)%2147483647)/2147483647;
+  for(let i=-6;i<w+6;i+=1.1){const y=h*.42+Math.sin(i/70)*h*.12,a=R()*6.283,l=h*(.18+R()*.24);P[Math.floor(R()*cs.length)]+=`M${i.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*l*.7).toFixed(1)} ${(Math.sin(a)*l).toFixed(1)}`}
+  return `<svg class="tinsel" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${P.map((d,i)=>`<path d="${d}" stroke="${cs[i]}" stroke-width="1.7" fill="none"/>`).join('')}</svg>`}
+export const scr=`<svg class="scr" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${[0,1].map(i=>`<g transform="${i?'translate(1200 0) scale(-1 1)':''}" fill="none" stroke-linecap="round"><path d="M10 180C10 60 130 20 170 90s-70 90-80 30 60-40 50 0" stroke="#ffd21f" stroke-width="16"/><path d="M10 180C10 60 130 20 170 90s-70 90-80 30 60-40 50 0" stroke="#0b8f3a" stroke-width="7"/><path d="M190 185c0-90 90-120 120-60s-60 70-64 24" stroke="#ff9ad0" stroke-width="13"/></g>`).join('')}</svg>`;
