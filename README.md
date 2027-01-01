@@ -54,7 +54,7 @@ One Fly.io Sprite, asleep most of the time.
 - A Sprites automation wakes it every morning at 06:05 UTC. It compares each of my slips, a text file I can open and edit, with its sealed copy, settles what can be settled, and goes back to sleep.
 - Connectors: Box as the ledger, Deepgram for Nick's voice, Gemini (as a custom API) for reading and heckling. The keys stay in the Sprites gateway. There are none in this repo or in the Sprite.
 
-Box is the ledger, not a backup. One slip is one text file in a folder called Nick's Off-Season. Handing a slip back saves a new version of that file, and Nick checks what Box holds against his carbon. I can also open one of my own slips in Box and change a word there; the book says "Pencil on the slip!" the next time it is opened.
+Box is the ledger, not a backup. One slip is one text file in a folder called Nick's Off-Season. Handing a slip back saves a new version of that file, and Nick checks what Box holds against his carbon. I can also go into Box and swap one of my own slips for a copy with a word changed; the book says "Pencil on the slip!" the next time it is opened.
 
 The seal is a SHA-256 of the slip, kept on the Sprite and not next to the slip.
 
