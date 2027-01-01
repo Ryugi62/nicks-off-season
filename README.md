@@ -52,7 +52,9 @@ One Fly.io Sprite, asleep most of the time.
 
 - A visitor wakes it. Two quiet minutes and it sleeps again. Slips are on disk, so they are still there afterwards.
 - A Sprites automation wakes it every morning at 06:05 UTC. It compares each of my slips, a text file I can open and edit, with its sealed copy, settles what can be settled, and goes back to sleep.
-- Connectors: Deepgram for Nick's voice, Gemini (as a custom API) for reading and heckling. The keys stay in the Sprites gateway. There are none in this repo or in the Sprite.
+- Connectors: Box as the ledger, Deepgram for Nick's voice, Gemini (as a custom API) for reading and heckling. The keys stay in the Sprites gateway. There are none in this repo or in the Sprite.
+
+Box is the ledger, not a backup. One slip is one text file in a folder called Nick's Off-Season. Handing a slip back saves a new version of that file, and Nick checks what Box holds against his carbon. I can also open one of my own slips in Box and change a word there; the book says "Pencil on the slip!" the next time it is opened.
 
 The seal is a SHA-256 of the slip, kept on the Sprite and not next to the slip.
 
@@ -75,7 +77,7 @@ Away from a Sprite there are no connectors, so Nick uses stock lines and has no 
 - It treats each Sunday as independent of the last one. People aren't like that.
 - A quiet calendar means nothing was pushed. You may have been working on paper.
 - Only my three slips are settled each morning. A visitor's slip is priced and checked for pencil, not followed through January.
-- `src/adapters/box.js` can keep the editable copies in a Box folder. It has only been tested against a fake; this Sprite has no Box connector.
-- The shop keeps the last 300 slips, including the public GitHub name typed on them.
+- Visitors never see the Box folder. If Box is down, a slip is checked from what you typed instead.
+- The shop keeps the last 300 slips, including the public GitHub name typed on them. The files in Box have the promise and the price, not the name.
 
 Written with Claude. MIT licence. The fonts in `public/fonts` (Chango, Barlow Condensed, Abril Fatface) are from Google Fonts under the SIL Open Font License.

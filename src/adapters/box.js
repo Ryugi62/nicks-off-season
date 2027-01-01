@@ -15,8 +15,10 @@ export function boxShelf(base, get = fetch) {
     }
   };
   let folder;
-  const home = async () => folder ??= (await list('0')).find(x => x.type === 'folder' && x.name === FOLDER)?.id
+  const open = async () => (await list('0')).find(x => x.type === 'folder' && x.name === FOLDER)?.id
     ?? (await (await call('/2.0/folders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: FOLDER, parent: { id: '0' } }) })).json()).id;
+  // One look for the folder, shared by slips filed at the same moment. A failed look is not remembered.
+  const home = () => folder ??= open().catch(e => { folder = undefined; throw e; });
   return {
     kind: 'box',
     async file(name, text) {
@@ -24,6 +26,13 @@ export function boxShelf(base, get = fetch) {
       f.set('attributes', JSON.stringify({ name, parent: { id: await home() } }));
       f.set('file', new Blob([text], { type: 'text/plain' }), name);
       return (await (await call('/2.0/files/content', { method: 'POST', body: f })).json()).entries[0].id;
+    },
+    /** The customer's edit becomes a new version of the same file, so Box keeps the history. */
+    async rewrite(id, name, text) {
+      const f = new FormData();
+      f.set('attributes', JSON.stringify({ name }));
+      f.set('file', new Blob([text], { type: 'text/plain' }), name);
+      await call(`/2.0/files/${id}/content`, { method: 'POST', body: f });
     },
     async read(id) {
       try { return await (await call(`/2.0/files/${id}/content`)).text(); }
