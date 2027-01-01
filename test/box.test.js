@@ -8,9 +8,11 @@ function fakeBox() {
     const path = p.pathname.split('/gateway/box/k')[1]; if (!path || down) return new Response('', { status: 503 });
     if (path === '/2.0/folders/0/items') { await new Promise(r => setTimeout(r, 5)); return Response.json({ entries: folders, total_count: folders.length }); }
     if (path === '/2.0/folders') { const f = { id: String(++n), type: 'folder', name: JSON.parse(o.body).name }; folders.push(f); return Response.json(f); }
-    const up = path.match(/^\/2\.0\/files\/(?:(\d+)\/)?content$/);
-    if (up && o.method === 'POST') { const a = JSON.parse(o.body.get('attributes')), id = up[1] ?? String(++n); assert.equal([...o.body.keys()][0], 'attributes'); files.set(id, { name: a.name, text: await o.body.get('file').text(), v: (files.get(id)?.v ?? 0) + 1 }); return Response.json({ entries: [{ id }] }); }
-    if (up) return files.has(up[1]) ? new Response(files.get(up[1]).text) : new Response('', { status: 404 });
+    // The gateway takes uploads at its own address and refuses Box's.
+    const up = path.match(/^\/upload\/files\/(?:(\d+)\/)?content$/), down1 = path.match(/^\/2\.0\/files\/(\d+)\/content$/);
+    if (o.method === 'POST' && !up) return new Response('', { status: 403 });
+    if (up) { const a = JSON.parse(o.body.get('attributes')), id = up[1] ?? String(++n); assert.equal([...o.body.keys()][0], 'attributes'); files.set(id, { name: a.name, text: await o.body.get('file').text(), v: (files.get(id)?.v ?? 0) + 1 }); return Response.json({ entries: [{ id }] }); }
+    if (down1) return files.has(down1[1]) ? new Response(files.get(down1[1]).text) : new Response('', { status: 404 });
     return new Response('', { status: 500 });
   };
   return { get, files, folders, set down(x) { down = x; } };

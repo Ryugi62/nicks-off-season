@@ -25,14 +25,14 @@ export function boxShelf(base, get = fetch) {
       const f = new FormData();
       f.set('attributes', JSON.stringify({ name, parent: { id: await home() } }));
       f.set('file', new Blob([text], { type: 'text/plain' }), name);
-      return (await (await call('/2.0/files/content', { method: 'POST', body: f })).json()).entries[0].id;
+      return (await (await call('/upload/files/content', { method: 'POST', body: f })).json()).entries[0].id;
     },
     /** The customer's edit becomes a new version of the same file, so Box keeps the history. */
     async rewrite(id, name, text) {
       const f = new FormData();
       f.set('attributes', JSON.stringify({ name }));
       f.set('file', new Blob([text], { type: 'text/plain' }), name);
-      await call(`/2.0/files/${id}/content`, { method: 'POST', body: f });
+      await call(`/upload/files/${id}/content`, { method: 'POST', body: f });
     },
     async read(id) {
       try { return await (await call(`/2.0/files/${id}/content`)).text(); }
